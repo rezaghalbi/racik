@@ -24,7 +24,7 @@ Disalin dari `docs/02-scope.md` — ubah di sana dulu kalau berubah:
 | G1 — Discovery | 5 wawancara tercatat di `docs/01-discovery.md`; keputusan Proceed/Pivot/Stop | ⏳ pemilik |
 | G2 — Scope lock | `docs/02-scope.md` berstatus final; pertanyaan terbuka dijawab | ⏳ |
 | G3 — Keputusan teknis | ADR-0003 (metode biaya) & ADR-0004 (konsumsi stok saat transaksi) accepted; frontend, auth, deploy diputuskan | ⏳ |
-| G4 — Verifikasi | Repo punya remote GitHub; `main` hijau di GitHub Actions | ⏳ |
+| G4 — Verifikasi | Repo punya remote GitHub; `main` hijau di GitHub Actions | ✅ 2026-12-22 (run `51056728561`) |
 
 Aturan: **tidak ada slice domain sebelum G1–G2 lolos.** Fase 0–2 boleh jalan sekarang.
 
@@ -34,7 +34,7 @@ Aturan: **tidak ada slice domain sebelum G1–G2 lolos.** Fase 0–2 boleh jalan
 
 | # | Isi | File disentuh | Verifikasi | Ukuran | Status |
 |---|---|---|---|---|---|
-| P0 | `.devcontainer` untuk Codespaces + remote GitHub + CI hijau | `.devcontainer/devcontainer.json`, `README.md`, `.github/workflows/ci.yml` | `gh run watch <id> --exit-status`; `./gradlew build` di Codespace | S | doing |
+| P0 | `.devcontainer` untuk Codespaces + remote GitHub + CI hijau | `.devcontainer/devcontainer.json`, `README.md`, `.github/workflows/ci.yml` | `gh run watch <id> --exit-status`; `./gradlew build` di Codespace | S | doing (remote + CI ✅; Codespace belum) |
 | P1 | Discovery 5 pelaku F&B (pemilik) + rapikan temuan; scope lock | `docs/01-discovery.md`, `docs/02-scope.md` | review pemilik; sinyal hijau ≥ 3 dari 5 | S | blocked (G1) |
 | P2 | Putuskan ADR-0003 & 0004; jawab pertanyaan frontend/auth/deploy | `docs/05-adr/0003-*.md`, `docs/05-adr/0004-*.md`, `AGENTS.md` | review pemilik | S | todo |
 | P3 | Slice `catalog`: ingredient, purchase unit, unit conversion | `V2__catalog_*.sql`, `src/main/kotlin/id/racik/catalog/**`, test | CI hijau: `./gradlew build` | M | blocked (G1/G2) |
@@ -49,9 +49,9 @@ Aturan: **tidak ada slice domain sebelum G1–G2 lolos.** Fase 0–2 boleh jalan
 
 ## Next action
 
-1. Putuskan repo **privat/publik** → buat remote GitHub → push `main`.
-2. Jalankan CI (`gh run watch`) → pastikan hijau.
-3. Di Codespace: `./gradlew build` → buka PR pertama untuk `.devcontainer`.
+1. Buka Codespace → `./gradlew build` → verifikasi `.devcontainer` (sisa P0).
+2. Isi `docs/01-discovery.md` (5 wawancara) atau lanjut ADR-0003/0004 (P1/P2).
+3. Setelah gate lolos: mulai slice `catalog` (P3) via `/slice`.
 
 ## Keputusan terbuka
 
