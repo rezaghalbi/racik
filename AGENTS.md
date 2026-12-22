@@ -18,8 +18,7 @@ Target pengguna: kafe/warung kecil di Indonesia, 30–300 transaksi/hari, satu o
 | Test | Vitest (unit), Supertest (API), Playwright (E2E); Postgres asli di CI |
 
 Catatan: keputusan ganti stack dari Kotlin/Spring Boot ada di `docs/05-adr/0005-typescript-fullstack.md`.
-Scaffold Kotlin lama (`src/`, `build.gradle.kts`, `gradlew`, `.github/workflows/ci.yml` versi Gradle) masih ada
-sampai fase migrasi scaffold di `docs/07-plan.md` selesai. Jangan menambah kode Kotlin baru.
+Scaffold Kotlin lama sudah dihapus di P3 (2026-12-22). Jangan menambah kode Kotlin baru.
 
 ## Perintah (cloud-only)
 
@@ -30,11 +29,13 @@ sampai fase migrasi scaffold di `docs/07-plan.md` selesai. Jangan menambah kode 
 gh run list --limit 5 && gh run watch <id> --exit-status
 gh run view <id> --log-failed
 
-# di Codespaces (cloud) saja — setelah scaffold TypeScript dibuat
+# di Codespaces (cloud) saja
 pnpm install
 pnpm test                # unit + API test
 pnpm build               # build api + web
 make up                  # postgres + adminer (compose)
+make run                 # API dev server (NestJS)
+make web                 # PWA dev server (Vite)
 ```
 
 Verifikasi nyata hanya lewat CI atau Codespaces. Jangan pernah mengklaim "sudah jalan" tanpa bukti dari keduanya.
@@ -50,7 +51,6 @@ docs/                        discovery, scope, domain, UX, ADR, runbook, plan, s
 platform/                    compose, Dockerfile, terraform, observability
 ```
 
-Catatan: scaffold Kotlin lama (`src/`, `build.gradle.kts`, `gradlew`, test Kotlin) akan dihapus saat migrasi scaffold.
 
 ## Aturan arsitektur
 

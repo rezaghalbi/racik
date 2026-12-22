@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Racik">
+  <rect width="512" height="512" rx="96" fill="#0f172a" />
+  <path d="M136 176h240v32H136z" fill="#f8fafc" />
+  <path d="M168 208h176l-22 152a32 32 0 0 1-32 28h-68a32 32 0 0 1-32-28z" fill="#f8fafc" />
+  <path d="M210 264h92v28h-92z" fill="#0f172a" />
+  <circle cx="256" cy="136" r="24" fill="#38bdf8" />
+</svg>

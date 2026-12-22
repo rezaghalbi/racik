@@ -6,7 +6,8 @@ Most affordable POS systems are built for retail: they count stock as *items*, n
 
 Racik is built around a costing engine instead: recipes, unit conversions, batch expiry, and daily gross profit.
 
-> **Status:** early scaffolding. No domain features yet. Scope is defined in [`docs/02-scope.md`](docs/02-scope.md) after customer discovery.
+> **Status:** early scaffolding on TypeScript (NestJS + React/Vite PWA). No domain features yet.
+> Design is complete ([`docs/02-scope.md`](docs/02-scope.md), [`docs/09-ux-flows.md`](docs/09-ux-flows.md)); slices start next — see [`docs/07-plan.md`](docs/07-plan.md).
 
 ---
 
@@ -14,10 +15,13 @@ Racik is built around a costing engine instead: recipes, unit conversions, batch
 
 | Layer | Choice |
 |---|---|
-| Language | Kotlin 2.3 |
-| Framework | Spring Boot 4.1 (Java 21) |
-| Database | PostgreSQL 17 + Flyway |
-| Build | Gradle (Kotlin DSL) |
+| Language | TypeScript 5.7 |
+| Runtime | Node.js 24 LTS + pnpm workspace |
+| Backend | NestJS 11 + Drizzle ORM + `decimal.js` |
+| Frontend | React 19 + Vite PWA + Tailwind CSS (Capacitor-ready, Android-first) |
+| Database | PostgreSQL 17 |
+| Migrations | forward-only numbered SQL files in `drizzle/` |
+| Tests | Vitest + Supertest (Playwright for E2E later) |
 | Local infra | Docker Compose |
 | CI | GitHub Actions |
 
@@ -25,17 +29,17 @@ Racik is built around a costing engine instead: recipes, unit conversions, batch
 
 ```
 racik/
-├── src/main/kotlin/id/racik/     application code
-├── src/main/resources/           configuration + db/migration
-├── src/test/kotlin/id/racik/     tests
-├── docs/                         discovery, scope, domain model, ADRs, runbook
-├── platform/                     compose, terraform, observability
-└── .github/workflows/            CI
+├── apps/api/          NestJS API — modules catalog, recipe, sales, reporting
+├── apps/web/          React + Vite PWA (cashier shell)
+├── drizzle/           forward-only SQL migrations
+├── docs/              discovery, scope, domain model, UX, ADRs, runbook
+├── platform/          compose, Dockerfile, terraform, observability
+└── .github/workflows/ CI
 ```
 
 ## Run in the cloud
 
-**No Docker, JDK, compile, or build on the local machine.** All execution happens in GitHub Actions (CI) or Codespaces.
+**No Docker, Node install, compile, or build on the local machine.** All execution happens in GitHub Actions (CI) or Codespaces.
 
 ```bash
 # from local — watch CI only
@@ -43,9 +47,11 @@ gh run list --limit 5
 gh run watch <id> --exit-status
 
 # inside a Codespace only
-make up           # start PostgreSQL + Adminer
-make run          # http://localhost:8080/api/v1/info
-make test         # unit + context tests
+make up              # start PostgreSQL + Adminer
+make run             # API dev server → http://localhost:8080/api/v1/info
+make web             # PWA dev server → http://localhost:5173
+make test            # unit + API tests
+make build           # build api + web
 ```
 
 Adminer is available at http://localhost:8081 in the Codespace (server: `db`, user: `racik`, password: `racik`).
@@ -54,15 +60,20 @@ Without `make`:
 
 ```bash
 docker compose -f platform/compose/docker-compose.yml up -d
-./gradlew bootRun
+pnpm install --no-frozen-lockfile
+pnpm --filter @racik/api dev
+pnpm --filter @racik/web dev
+pnpm --filter @racik/api db:migrate   # requires DATABASE_URL
 ```
+
+Copy `.env.example` to `.env` before running migrations against the compose database.
 
 ## Endpoints
 
 | Method | Path | Purpose |
 |---|---|---|
 | GET | `/api/v1/info` | Application metadata |
-| GET | `/actuator/health` | Liveness / readiness probe |
+| GET | `/api/v1/health` | Liveness probe |
 
 ## Documentation
 
@@ -76,13 +87,14 @@ docker compose -f platform/compose/docker-compose.yml up -d
 | [`docs/06-runbook.md`](docs/06-runbook.md) | Deploy, rollback, and incident notes |
 | [`docs/07-plan.md`](docs/07-plan.md) | Fase kerja, gerbang, dan next action |
 | [`docs/08-status.md`](docs/08-status.md) | Status terakhir, bukti, dan keputusan terbuka |
+| [`docs/09-ux-flows.md`](docs/09-ux-flows.md) | Alur UX kasir, offline queue, cetak struk |
 
 ## Engineering principles
 
 1. **Modular monolith first.** One deployable application with clear module boundaries. No microservices at this scale — see [ADR-0002](docs/05-adr/0002-modular-monolith.md).
 2. **Decisions are written down.** Every non-obvious choice gets an ADR with the alternatives that were rejected.
 3. **No feature without a test.** Each slice ends with a test that explains the intended behaviour.
-4. **Money and cost are never `Double`.** Decimal types only.
+4. **Money and cost are never `number`.** `decimal.js` only.
 5. **Observable by default.** Health probes, structured logs, and metrics from day one.
 
 ## Limitations (current)

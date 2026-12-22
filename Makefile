@@ -1,13 +1,14 @@
-.PHONY: help up down logs run test build clean
+.PHONY: help up down logs run web test build clean
 
 help:
 	@echo "up     - start PostgreSQL + Adminer"
 	@echo "down   - stop local stack"
 	@echo "logs   - follow database logs"
-	@echo "run    - run the API with Gradle"
-	@echo "test   - run tests"
-	@echo "build  - build jar"
-	@echo "clean  - clean build output"
+	@echo "run    - run the API dev server (NestJS)"
+	@echo "web    - run the web PWA dev server (Vite)"
+	@echo "test   - run all workspace tests"
+	@echo "build  - build api + web"
+	@echo "clean  - remove build output"
 
 up:
 	docker compose -f platform/compose/docker-compose.yml up -d
@@ -19,13 +20,16 @@ logs:
 	docker compose -f platform/compose/docker-compose.yml logs -f db
 
 run:
-	./gradlew bootRun
+	pnpm --filter @racik/api dev
+
+web:
+	pnpm --filter @racik/web dev
 
 test:
-	./gradlew test
+	pnpm test
 
 build:
-	./gradlew build
+	pnpm build
 
 clean:
-	./gradlew clean
+	rm -rf apps/api/dist apps/web/dist
