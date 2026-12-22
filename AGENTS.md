@@ -36,7 +36,7 @@ atau Codespaces. Jangan pernah mengklaim "sudah jalan" tanpa bukti dari keduanya
 src/main/kotlin/id/racik/    kode aplikasi
 src/main/resources/db/migration/  Flyway
 src/test/kotlin/id/racik/    test
-docs/                        discovery, scope, domain, ADR, runbook
+docs/                        discovery, scope, domain, ADR, runbook, plan, status
 platform/                    compose, Dockerfile, terraform, observability
 ```
 
@@ -86,6 +86,13 @@ memisahkan modul menjadi service, atau mengubah format API. Perbarui indeks di `
    mundur dan jelaskan ulang — jangan lanjut.
 6. Jangan menulis kode yang tidak bisa dipertanggungjawabkan pemiliknya di wawancara.
 
+## Workflow
+
+- Command global: `/brainstorm`, `/spec`, `/design-brief`, `/plan`, `/handover`, `/adr`.
+- Command lokal: `/slice`, `/review`, `/adr`, `/ci`, `/plan` (→ `docs/07-plan.md`), `/handover` (→ `docs/08-status.md`).
+- Rencana & status: `docs/07-plan.md` dan `docs/08-status.md`. Perbarui di akhir sesi.
+- Jangan lompati gerbang di `docs/07-plan.md`: tidak ada slice domain sebelum discovery & scope lock.
+
 ## Efisiensi
 
 - Cari dengan `grep`/`glob` sebelum membaca file. Jangan baca file besar untuk 5 baris.
@@ -95,7 +102,7 @@ memisahkan modul menjadi service, atau mengubah format API. Perbarui indeks di `
 ## Status sekarang
 
 - [x] Scaffold, CI, dokumentasi awal
-- [ ] `.devcontainer` untuk Codespaces
+- [x] `.devcontainer` untuk Codespaces (dibuat 2026-12-22; verifikasi di Codespace belum)
 - [ ] Discovery 5 pelaku F&B (`docs/01-discovery.md`)
 - [ ] Scope final (`docs/02-scope.md`)
 

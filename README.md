@@ -72,6 +72,8 @@ docker compose -f platform/compose/docker-compose.yml up -d
 | [`docs/04-api-contract.md`](docs/04-api-contract.md) | API conventions and endpoints |
 | [`docs/05-adr/`](docs/05-adr/) | Architecture decision records |
 | [`docs/06-runbook.md`](docs/06-runbook.md) | Deploy, rollback, and incident notes |
+| [`docs/07-plan.md`](docs/07-plan.md) | Fase kerja, gerbang, dan next action |
+| [`docs/08-status.md`](docs/08-status.md) | Status terakhir, bukti, dan keputusan terbuka |
 
 ## Engineering principles
 
