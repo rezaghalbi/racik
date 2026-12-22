@@ -18,6 +18,7 @@
   - ADR accepted: 0003 (moving weighted average), 0004 (konsumsi stok sinkron/FEFO), 0005 (stack TypeScript full-stack).
   - `AGENTS.md` diperbarui ke stack TypeScript (NestJS + React/Vite PWA + Postgres + Drizzle + decimal.js).
   - Keputusan kunci: satu app role-based; multi-tenant shared DB + `outlet_id`; offline antrean transaksi; pembayaran extensible (Tunai, QRIS statis, Transfer); varian = resep dasar + modifier; yield di bahan (diserap ke biaya); avg standar; stok kurang → shortage; opname per bahan; tanpa void setelah bayar/park order/meja.
+- **P3 migrasi scaffold ke TypeScript** — commit `c20cbe1`; CI hijau (run `51077776322`, `typecheck` + `test` + `build`): pnpm workspace, `apps/api` NestJS (`/api/v1/info`, `/api/v1/health`), `apps/web` React + Vite PWA + Tailwind, `drizzle/0001_baseline.sql`, CI baru; scaffold Kotlin dihapus.
 
 ## Sedang dikerjakan / menunggu review
 
@@ -26,8 +27,8 @@
 
 ## Next step
 
-1. Mulai **P3**: migrasi scaffold ke TypeScript — pnpm workspace, `apps/api` (NestJS), `apps/web` (React + Vite PWA), Drizzle baseline, CI GitHub Actions baru; hapus scaffold Kotlin.
-2. Lanjut slice `catalog` (P4) → `recipe` (P5) → `sales` + UI kasir (P6) → `reporting` + cetak (P7), satu slice per sesi.
+1. Mulai **P4 slice `catalog`**: kategori, bahan, konversi, pembelian → batch, waste, opname, moving average + unit test konversi/yield/pembulatan.
+2. Lanjut slice `recipe` (P5) → `sales` + UI kasir (P6) → `reporting` + cetak (P7), satu slice per sesi.
 3. Setelah build pertama: review bareng pemilik → discovery/wawancara (P2) → deploy & runbook.
 
 ## Keputusan terbuka

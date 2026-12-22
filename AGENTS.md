@@ -118,7 +118,7 @@ memisahkan modul menjadi service, atau mengubah format API. Perbarui indeks di `
 - [x] Scaffold, CI, dokumentasi awal
 - [x] `.devcontainer` untuk Codespaces (dibuat 2026-12-22; verifikasi di Codespace belum)
 - [x] Brainstorm & desain lengkap (docs/02, 03, 04, 09, ADR-0003/0004/0005) — 2026-12-22
-- [ ] Migrasi scaffold ke TypeScript (NestJS + Vite PWA) + CI baru
+- [x] Migrasi scaffold ke TypeScript (NestJS + Vite PWA) + CI baru — commit `c20cbe1`, CI hijau run `51077776322`
 - [ ] Discovery 5 pelaku F&B (`docs/01-discovery.md`) — **ditunda** sampai review bareng build pertama
 
 ## Pertanyaan yang belum diputuskan

@@ -37,7 +37,7 @@ Aturan (diperbarui 2026-12-22): discovery ditunda; slice domain boleh mulai sete
 | P0 | `.devcontainer` + remote GitHub + CI hijau | `.devcontainer/devcontainer.json`, `.github/workflows/ci.yml` | `gh run watch <id> --exit-status`; `pnpm build` di Codespace | S | doing (remote + CI ✅; Codespace belum) |
 | P1 | Brainstorm & desain lengkap: scope, domain, UX, API, ADR-0003/0004/0005, riset kompetitor UX | `docs/02-scope.md`, `03-domain-model.md`, `04-api-contract.md`, `09-ux-flows.md`, `05-adr/0003..0005`, `riset/2026-12-kompetitor-ux.md` | review pemilik | M | ✅ 2026-12-22 |
 | P2 | Discovery 5 pelaku F&B + wawancara susulan | `docs/01-discovery.md` | review pemilik; sinyal hijau ≥ 3 dari 5 | S | ditunda |
-| P3 | **Migrasi scaffold ke TypeScript**: pnpm workspace, NestJS API (`/api/v1/health`, `/api/v1/info`), React + Vite PWA (shell + PWA manifest), Drizzle baseline, CI baru; hapus scaffold Kotlin | `apps/api/**`, `apps/web/**`, `drizzle/**`, `package.json`, `pnpm-workspace.yaml`, `.github/workflows/ci.yml`, `AGENTS.md` | CI hijau: build + test + lint | M | todo |
+| P3 | **Migrasi scaffold ke TypeScript**: pnpm workspace, NestJS API (`/api/v1/health`, `/api/v1/info`), React + Vite PWA (shell + PWA manifest), Drizzle baseline, CI baru; hapus scaffold Kotlin | `apps/api/**`, `apps/web/**`, `drizzle/**`, `package.json`, `pnpm-workspace.yaml`, `.github/workflows/ci.yml`, `AGENTS.md` | CI hijau: typecheck + test + build | M | ✅ 2026-12-22 (run `51077776322`) |
 | P4 | Slice `catalog`: kategori, bahan, konversi, pembelian → batch, waste, opname, moving average + unit test konversi/yield/pembulatan | `drizzle/0002_*`.sql`, `apps/api/src/catalog/**`, test | CI hijau + unit test domain | L | todo |
 | P5 | Slice `recipe`: menu, varian, modifier, resep dasar, `yield_portion`, HPP & margin (detail) | `drizzle/0003_*`.sql, `apps/api/src/recipe/**`, test | CI hijau + test HPP varian & pembulatan | L | todo |
 | P6 | Slice `sales`: shift, penjualan + payment, FEFO + shortage, snapshot HPP, idempotensi/offline replay; UI kasir PWA (satu layar, ≤ 3 tap) | `drizzle/0004_*`.sql, `apps/api/src/sales/**`, `apps/web/src/**`, test | CI hijau + integration test penjualan atomik + E2E alur kasir | L | todo |
@@ -55,11 +55,10 @@ Aturan (diperbarui 2026-12-22): discovery ditunda; slice domain boleh mulai sete
 
 ## Next action
 
-1. Review ringkas dokumen desain (`docs/02`, `03`, `04`, `09`, ADR-0003..0005) — boleh dikoreksi sebelum/selama build.
-2. Mulai P3: migrasi scaffold ke TypeScript (NestJS + Vite PWA + CI baru).
-3. Lanjut slice `catalog` → `recipe` → `sales` → `reporting` lewat `/slice` (satu slice per sesi).
-4. Setelah build pertama: review bareng pemilik, lalu discovery/wawancara (P2).
-5. Verifikasi `.devcontainer` di Codespace (sisa P0) saat scaffold TS sudah ada.
+1. Mulai P4 slice `catalog` (kategori, bahan, konversi, pembelian/batch, waste, opname, moving average) lewat `/slice`.
+2. Lanjut slice `recipe` (P5) → `sales` + UI kasir (P6) → `reporting` + cetak (P7), satu slice per sesi.
+3. Setelah build pertama: review bareng pemilik → discovery/wawancara (P2) → deploy & runbook (P8).
+4. Verifikasi `.devcontainer` di Codespace (sisa P0) — sekarang scaffold TS sudah ada.
 
 ## Keputusan terbuka
 
