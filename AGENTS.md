@@ -5,30 +5,36 @@ Target pengguna: kafe/warung kecil di Indonesia, 30–300 transaksi/hari, satu o
 
 ## Stack (jangan diganti tanpa ADR)
 
-| Bagian | Versi |
+| Bagian | Versi / pilihan |
 |---|---|
-| Kotlin | 2.3.21 |
-| Spring Boot | 4.1.2 |
-| Java | 21 (toolchain) |
-| Gradle | 9.8.2 (wrapper) |
+| Bahasa | TypeScript |
+| Runtime | Node 24 LTS |
+| Package manager | pnpm (workspace) |
+| Backend | NestJS + Drizzle ORM |
+| Frontend | React + Vite PWA + Tailwind (Capacitor-ready, Android-first) |
+| Uang | `decimal.js` (bukan `number`) |
 | PostgreSQL | 17 |
-| Flyway | via `spring-boot-starter-flyway` |
-| Test | JUnit 5 + `kotlin-test`; H2 sementara, Testcontainers menyusul |
+| Migrasi | file SQL forward-only bernomor (`drizzle/`) |
+| Test | Vitest (unit), Supertest (API), Playwright (E2E); Postgres asli di CI |
 
-Catatan: Boot 4 memakai nama starter baru (`spring-boot-starter-webmvc`, bukan `-web`).
+Catatan: keputusan ganti stack dari Kotlin/Spring Boot ada di `docs/05-adr/0005-typescript-fullstack.md`.
+Scaffold Kotlin lama (`src/`, `build.gradle.kts`, `gradlew`, `.github/workflows/ci.yml` versi Gradle) masih ada
+sampai fase migrasi scaffold di `docs/07-plan.md` selesai. Jangan menambah kode Kotlin baru.
 
 ## Perintah (cloud-only)
 
-**Dilarang menjalankan Docker, Gradle, compile, build, atau test di mesin lokal.** Semua eksekusi lewat GitHub Actions (CI) atau Codespaces.
+**Dilarang menjalankan Docker, compile, build, atau test di mesin lokal.** Semua eksekusi lewat GitHub Actions (CI) atau Codespaces.
 
 ```bash
 # dari lokal — hanya untuk memantau CI
 gh run list --limit 5 && gh run watch <id> --exit-status
 gh run view <id> --log-failed
 
-# di Codespaces (cloud) saja
-make up && make run      # postgres + adminer, bootRun
-make test && make build  # ./gradlew test / build
+# di Codespaces (cloud) saja — setelah scaffold TypeScript dibuat
+pnpm install
+pnpm test                # unit + API test
+pnpm build               # build api + web
+make up                  # postgres + adminer (compose)
 ```
 
 Verifikasi nyata hanya lewat CI atau Codespaces. Jangan pernah mengklaim "sudah jalan" tanpa bukti dari keduanya.
@@ -36,12 +42,15 @@ Verifikasi nyata hanya lewat CI atau Codespaces. Jangan pernah mengklaim "sudah 
 ## Layout
 
 ```
-src/main/kotlin/id/racik/    kode aplikasi
-src/main/resources/db/migration/  Flyway
-src/test/kotlin/id/racik/    test
-docs/                        discovery, scope, domain, ADR, runbook, plan, status
+apps/api/                    NestJS API — modul catalog, recipe, sales, reporting
+apps/web/                    React + Vite PWA (Capacitor-ready)
+packages/                    tipe/kontrak bersama (bila ada)
+drizzle/                     migrasi SQL forward-only
+docs/                        discovery, scope, domain, UX, ADR, runbook, plan, status
 platform/                    compose, Dockerfile, terraform, observability
 ```
+
+Catatan: scaffold Kotlin lama (`src/`, `build.gradle.kts`, `gradlew`, test Kotlin) akan dihapus saat migrasi scaffold.
 
 ## Aturan arsitektur
 
@@ -49,21 +58,22 @@ platform/                    compose, Dockerfile, terraform, observability
   `sales → recipe → catalog`. `reporting` boleh membaca semua, tidak boleh dipanggil balik.
 - Antar modul hanya lewat antarmuka publik. **Dilarang** memanggil repository modul lain.
 - Tanpa microservices, tanpa message broker, sampai ada ADR yang menyatakan sebaliknya.
-- Tidak ada multi-outlet dan tidak ada offline mode di MVP.
+- Tidak ada multi-outlet per bisnis; satu outlet per tenant dengan `outlet_id` di semua tabel domain.
+- Offline MVP hanya antrean transaksi (lihat `docs/09-ux-flows.md` dan ADR-0004); bukan full offline-first.
 
 ## Aturan kode
 
-- Uang dan biaya: `BigDecimal` dengan skala eksplisit. **Dilarang** `Double`/`Float` untuk uang.
-- ID: `UUID`. Waktu: `Instant` (UTC) di domain, `TIMESTAMPTZ` di database.
-- Entity JPA tidak pernah keluar dari layer service; gunakan DTO di controller.
-- Validasi input di controller (`@Valid`), aturan bisnis di domain.
+- Uang dan biaya: `decimal.js` dengan skala eksplisit. **Dilarang** `number`/float untuk uang.
+- ID: UUID v7. Waktu: UTC di domain, `TIMESTAMPTZ` di database.
+- Entity/row database tidak pernah keluar dari layer service; gunakan DTO di controller.
+- Validasi input di controller/DTO, aturan bisnis di domain.
 - Error memakai format di `docs/04-api-contract.md`, bukan stack trace.
 - Nama kelas/fungsi menjelaskan niat, bukan tipe (`calculateMenuCost`, bukan `processData`).
 
 ## Aturan database
 
-- Semua perubahan skema lewat `V{n}__{snake_case}.sql`. Migrasi yang sudah pernah dijalankan
-  **tidak boleh diubah**.
+- Semua perubahan skema lewat file SQL bernomor `NNNN_{snake_case}.sql` di `drizzle/`
+  (forward-only). Migrasi yang sudah pernah dijalankan **tidak boleh diubah**.
 - Forward-only: tidak ada `DROP` destruktif tanpa ADR dan backup.
 - Kolom uang: `NUMERIC(19,4)`. Kuantitas: `NUMERIC(19,4)`. Jangan pakai `FLOAT`.
 
@@ -71,7 +81,8 @@ platform/                    compose, Dockerfile, terraform, observability
 
 - Setiap slice berakhir dengan test yang menjelaskan perilaku, bukan mengejar coverage.
 - Logika domain (konversi satuan, HPP, FEFO) wajib punya unit test termasuk kasus pembulatan.
-- Test integrasi memakai Postgres asli setelah migrasi domain pertama ada.
+- Test integrasi memakai Postgres asli (skema + migrasi) sejak migrasi domain pertama ada.
+- Alur transaksi kritis (bayar → stok FEFO → struk/snapshot) wajib punya test regresi.
 
 ## Aturan dokumen
 
@@ -94,7 +105,7 @@ memisahkan modul menjadi service, atau mengubah format API. Perbarui indeks di `
 - Command global: `/brainstorm`, `/spec`, `/design-brief`, `/plan`, `/handover`, `/adr`.
 - Command lokal: `/slice`, `/review`, `/adr`, `/ci`, `/plan` (→ `docs/07-plan.md`), `/handover` (→ `docs/08-status.md`).
 - Rencana & status: `docs/07-plan.md` dan `docs/08-status.md`. Perbarui di akhir sesi.
-- Jangan lompati gerbang di `docs/07-plan.md`: tidak ada slice domain sebelum discovery & scope lock.
+- Gerbang mengikuti `docs/07-plan.md` (diperbarui 2026-12-22: discovery ditunda; desain/scope hasil brainstorm disepakati dulu, review bareng, slice boleh mulai).
 
 ## Efisiensi
 
@@ -106,10 +117,11 @@ memisahkan modul menjadi service, atau mengubah format API. Perbarui indeks di `
 
 - [x] Scaffold, CI, dokumentasi awal
 - [x] `.devcontainer` untuk Codespaces (dibuat 2026-12-22; verifikasi di Codespace belum)
-- [ ] Discovery 5 pelaku F&B (`docs/01-discovery.md`)
-- [ ] Scope final (`docs/02-scope.md`)
+- [x] Brainstorm & desain lengkap (docs/02, 03, 04, 09, ADR-0003/0004/0005) — 2026-12-22
+- [ ] Migrasi scaffold ke TypeScript (NestJS + Vite PWA) + CI baru
+- [ ] Discovery 5 pelaku F&B (`docs/01-discovery.md`) — **ditunda** sampai review bareng build pertama
 
 ## Pertanyaan yang belum diputuskan
 
-Repo privat/publik · multi-tenant sejak awal atau belum · frontend · auth · target deploy.
+Mekanisme token auth detail · target deploy & biaya · harga jual · validasi discovery (menyusul).
 Jangan mengasumsikan jawabannya; tanyakan.

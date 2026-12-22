@@ -1,34 +1,52 @@
 # 08 — Status
 
-> Terakhir diperbarui: 2026-12-22 (sesi setup workflow)
+> Terakhir diperbarui: 2026-12-22 (sesi brainstorm & desain lengkap)
 > Rencana: `docs/07-plan.md`
 
 ## Selesai (berbukti)
 
 - Scaffold Spring Boot 4 + Flyway + CI — commit `c2eecd0`; konfigurasi agent/command/skill — commit `3167797`.
 - Dokumen awal `docs/00-glossary.md` … `docs/06-runbook.md`, ADR-0001–0002.
-- Sesi ini: 6 command global (`brainstorm`, `spec`, `design-brief`, `plan`, `handover`, `adr`), 2 command lokal (`plan`, `handover`), `.devcontainer/devcontainer.json`, `docs/07-plan.md`, `docs/08-status.md` — commit terakhir `main` (lihat `git log --oneline -1`).
-- Repo publik: https://github.com/rezaghalbi/racik — `main` hijau di GitHub Actions (run `51056728561`, 2026-12-22).
+- Sesi setup workflow: 6 command global, 2 command lokal, `.devcontainer/devcontainer.json`, `docs/07-plan.md`, `docs/08-status.md`.
+- Repo publik: https://github.com/rezaghalbi/racik — `main` hijau di GitHub Actions (run `51057140936`, 2026-12-22).
 - `docs/riset/2026-11-riset-pasar.md` sudah di-commit.
+- **Sesi brainstorm & desain 2026-12-22**:
+  - Perubahan rencana: discovery ditunda; desain lengkap dulu → build → review bareng.
+  - Riset kompetitor UX: `docs/riset/2026-12-kompetitor-ux.md` (Kasir Pintar, Majoo, Moka, Qasir, Olsera, Pawoon, Bisakasir, Loyverse).
+  - Desain UX & alur: `docs/09-ux-flows.md` (satu app role-based, PWA Android-first, ≤ 3 tap, offline queue, shift, payment extensible, print adapter).
+  - Update `docs/02-scope.md`, `docs/03-domain-model.md`, `docs/04-api-contract.md`, `docs/01-discovery.md` (catatan ditunda).
+  - ADR accepted: 0003 (moving weighted average), 0004 (konsumsi stok sinkron/FEFO), 0005 (stack TypeScript full-stack).
+  - `AGENTS.md` diperbarui ke stack TypeScript (NestJS + React/Vite PWA + Postgres + Drizzle + decimal.js).
+  - Keputusan kunci: satu app role-based; multi-tenant shared DB + `outlet_id`; offline antrean transaksi; pembayaran extensible (Tunai, QRIS statis, Transfer); varian = resep dasar + modifier; yield di bahan (diserap ke biaya); avg standar; stok kurang → shortage; opname per bahan; tanpa void setelah bayar/park order/meja.
 
 ## Sedang dikerjakan / menunggu review
 
-- Verifikasi `.devcontainer` di Codespace (sisa P0); CI sudah hijau.
+- Review pemilik atas dokumen desain (`docs/02`, `03`, `04`, `09`, ADR-0003..0005) — boleh dikoreksi selama build.
+- Verifikasi `.devcontainer` di Codespace (sisa P0).
 
 ## Next step
 
-1. Buka Codespace → `./gradlew build` → verifikasi `.devcontainer`.
-2. Isi `docs/01-discovery.md` (5 wawancara) atau lanjut ke ADR-0003/0004.
-3. Setelah gate lolos: mulai slice `catalog` lewat `/slice`.
+1. Mulai **P3**: migrasi scaffold ke TypeScript — pnpm workspace, `apps/api` (NestJS), `apps/web` (React + Vite PWA), Drizzle baseline, CI GitHub Actions baru; hapus scaffold Kotlin.
+2. Lanjut slice `catalog` (P4) → `recipe` (P5) → `sales` + UI kasir (P6) → `reporting` + cetak (P7), satu slice per sesi.
+3. Setelah build pertama: review bareng pemilik → discovery/wawancara (P2) → deploy & runbook.
 
 ## Keputusan terbuka
 
 - ~~Repo privat/publik~~ → **publik** (`github.com/rezaghalbi/racik`, 2026-12-22).
-- Multi-tenant; frontend; auth; target deploy (lihat `AGENTS.md`).
-- ADR-0003 (metode biaya) & ADR-0004 (konsumsi stok saat transaksi) masih `proposed`.
+- ~~Discovery dulu sebelum build~~ → **ditunda** (2026-12-22).
+- ~~Bentuk MVP~~ → **satu aplikasi role-based, kasir PWA dulu** (2026-12-22).
+- ~~Stack~~ → **TypeScript: NestJS + React/Vite PWA + Postgres + Drizzle** (ADR-0005).
+- ~~Multi-tenant~~ → shared DB + `outlet_id` sejak awal (2026-12-22).
+- ~~Offline~~ → antrean transaksi offline (2026-12-22).
+- Mekanisme token auth detail (opaque bearer token diusulkan; final sebelum slice auth).
+- Target deploy & biaya bulanan (ditunda).
+- Harga jual & model paket (belum dikunci).
 
 ## Jebakan
 
-- Cloud-first: tidak ada Docker/compile di lokal → verifikasi hanya CI/Codespaces.
+- Cloud-first: tidak ada Docker/compile/build/test lokal → verifikasi hanya CI/Codespaces.
+- Cetak thermal: printer Bluetooth SPP murah tidak didukung PWA murni (Web Bluetooth hanya BLE) → jalur Capacitor/RawBT disiapkan.
+- `decimal.js` wajib untuk uang; `number` dilarang.
+- Scaffold Kotlin/Gradle masih ada sampai P3 selesai — jangan menambah kode Kotlin baru.
 - MCP Supabase global sudah dinonaktifkan; konfigurasi project-scoped ada di `JogjaComerce/opencode.json`.
 - API key provider masih plaintext di `~/.config/opencode/opencode.json` — dirapikan nanti.

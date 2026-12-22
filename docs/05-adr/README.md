@@ -8,8 +8,9 @@ Setiap keputusan yang tidak jelas dengan sendirinya dicatat di sini. Format: sat
 |---|---|---|
 | [0001](0001-record-architecture-decisions.md) | Mencatat keputusan arsitektur | accepted |
 | [0002](0002-modular-monolith.md) | Modular monolith, bukan microservices | accepted |
-| 0003 | Metode biaya: moving weighted average | proposed |
-| 0004 | Perhitungan konsumsi stok saat transaksi | proposed |
+| [0003](0003-moving-weighted-average.md) | Metode biaya: moving weighted average | accepted |
+| [0004](0004-stock-consumption-at-sale.md) | Konsumsi stok saat transaksi (sinkron, FEFO) | accepted |
+| [0005](0005-typescript-fullstack.md) | Stack TypeScript full-stack: NestJS + React/Vite PWA | accepted |
 
 ## Template
 

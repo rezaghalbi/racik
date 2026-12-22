@@ -1,5 +1,7 @@
 # 01 — Customer discovery
 
+> **Status 2026-12-22: ditunda.** Keputusan pemilik: bangun dan desain dulu → review bareng → wawancara menyusul. Lihat `docs/07-plan.md`.
+
 > Interview 5 F&B operators **before** writing domain code. The goal is evidence, not validation.
 
 ## Rules
