@@ -33,20 +33,22 @@ racik/
 └── .github/workflows/            CI
 ```
 
-## Run locally
+## Run in the cloud
 
-Requires JDK 21 and Docker.
+**No Docker, JDK, compile, or build on the local machine.** All execution happens in GitHub Actions (CI) or Codespaces.
 
 ```bash
-# 1. start PostgreSQL + Adminer
-make up
+# from local — watch CI only
+gh run list --limit 5
+gh run watch <id> --exit-status
 
-# 2. run the application
+# inside a Codespace only
+make up           # start PostgreSQL + Adminer
 make run          # http://localhost:8080/api/v1/info
 make test         # unit + context tests
 ```
 
-Adminer is available at http://localhost:8081 (server: `db`, user: `racik`, password: `racik`).
+Adminer is available at http://localhost:8081 in the Codespace (server: `db`, user: `racik`, password: `racik`).
 
 Without `make`:
 

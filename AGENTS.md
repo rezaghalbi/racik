@@ -17,18 +17,21 @@ Target pengguna: kafe/warung kecil di Indonesia, 30–300 transaksi/hari, satu o
 
 Catatan: Boot 4 memakai nama starter baru (`spring-boot-starter-webmvc`, bukan `-web`).
 
-## Perintah
+## Perintah (cloud-only)
+
+**Dilarang menjalankan Docker, Gradle, compile, build, atau test di mesin lokal.** Semua eksekusi lewat GitHub Actions (CI) atau Codespaces.
 
 ```bash
-make up      # postgres + adminer (butuh docker)
-make run     # ./gradlew bootRun
-make test    # ./gradlew test
-make build   # ./gradlew build
+# dari lokal — hanya untuk memantau CI
 gh run list --limit 5 && gh run watch <id> --exit-status
+gh run view <id> --log-failed
+
+# di Codespaces (cloud) saja
+make up && make run      # postgres + adminer, bootRun
+make test && make build  # ./gradlew test / build
 ```
 
-Mesin pengembangan **tidak punya JDK, Gradle, atau Docker**. Verifikasi nyata hanya lewat CI
-atau Codespaces. Jangan pernah mengklaim "sudah jalan" tanpa bukti dari keduanya.
+Verifikasi nyata hanya lewat CI atau Codespaces. Jangan pernah mengklaim "sudah jalan" tanpa bukti dari keduanya.
 
 ## Layout
 

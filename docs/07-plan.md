@@ -28,6 +28,8 @@ Disalin dari `docs/02-scope.md` — ubah di sana dulu kalau berubah:
 
 Aturan: **tidak ada slice domain sebelum G1–G2 lolos.** Fase 0–2 boleh jalan sekarang.
 
+**Cloud-first:** tidak ada Docker, Gradle, compile, build, atau test di mesin lokal. Semua eksekusi lewat GitHub Actions (CI) atau Codespaces (interaktif). Mesin lokal hanya untuk menulis kode, `git`, `gh`, dan perintah ringan.
+
 ## Fase
 
 | # | Isi | File disentuh | Verifikasi | Ukuran | Status |
@@ -41,7 +43,7 @@ Aturan: **tidak ada slice domain sebelum G1–G2 lolos.** Fase 0–2 boleh jalan
 
 ## Risiko & rollback
 
-- Mesin lokal tidak punya JDK/Gradle/Docker → semua verifikasi lewat CI/Codespaces; jangan klaim "jalan" tanpa output CI.
+- Cloud-first: tidak ada Docker/Gradle/build di lokal → semua verifikasi lewat CI/Codespaces; jangan klaim "jalan" tanpa output CI.
 - Discovery bisa membatalkan premis (lihat `docs/riset/2026-11-riset-pasar.md`): kalau hasilnya Pivot, tinjau ulang ADR-0002 bila arah arsitektur berubah.
 - Rollback: migrasi forward-only; perubahan skema dibalik dengan migrasi baru, bukan dengan mengedit migrasi lama.
 

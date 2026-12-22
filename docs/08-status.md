@@ -27,6 +27,6 @@
 
 ## Jebakan
 
-- Mesin lokal tidak punya JDK, Gradle, atau Docker → verifikasi hanya CI/Codespaces.
+- Cloud-first: tidak ada Docker/compile di lokal → verifikasi hanya CI/Codespaces.
 - MCP Supabase global sudah dinonaktifkan; konfigurasi project-scoped ada di `JogjaComerce/opencode.json`.
 - API key provider masih plaintext di `~/.config/opencode/opencode.json` — dirapikan nanti.
